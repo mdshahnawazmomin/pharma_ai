@@ -1,0 +1,50 @@
+### 1. Environment Setup
+Open PowerShell in the project directory:
+```powershell
+cd "C:\Users\mdsha\Desktop\Naresh_IT\AI Engineering\AI_LLM_PROJ\clinical-pharma-copilot"
+```
+
+### 2. Activate Virtual Environment
+Activate the existing virtual environment:
+```powershell
+.\pharma_venv\Scripts\Activate.ps1
+```
+*If restricted, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` first.*
+
+### 3. Install Dependencies
+```powershell
+.\pharma_venv\Scripts\Activate.ps1
+```
+
+### 4. Configure AI Provider
+Remove any existing OpenAI keys and set your preferred provider. Gemini is prioritized.
+```powershell
+# Clear stale keys
+Remove-Item Env:OPENAI_API_KEY -ErrorAction SilentlyContinue
+
+# Set Gemini (Recommended)
+$env:GEMINI_API_KEY = "your-new-gemini-key"
+$env:GEMINI_MODEL = "gemini-4-hydrogen"
+
+# OR set OpenAI
+# $env:OPENAI_API_KEY = "your-openai-key"
+# $env:OPENAI_MODEL = "gpt-4o-mini"
+```
+
+### 5. Run the Application
+Start the FastAPI server:
+```powershell
+uvicorn pharma_api:app --reload
+```
+*   **Browser UI**: Open [http://127.0.0.1:8000/screen/stream](http://127.0.0.1:8000/screen/stream)
+*   **API Docs**: Open [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+
+### 6. Testing
+*   **Automated screening test** (second terminal window):
+    ```powershell
+    python test_screening.py
+    ```
+*   **Run unit tests**:
+    ```powershell
+    python -m pytest -q test_clinical_guardrails.py
+    ```

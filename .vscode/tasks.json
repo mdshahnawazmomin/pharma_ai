@@ -1,0 +1,22 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Run Clinical Pharma Copilot",
+			"type": "shell",
+			"command": "C:\\Users\\mdsha\\Desktop\\Naresh_IT\\AI Engineering\\AI_LLM_PROJ\\clinical-pharma-copilot\\pharma_venv\\Scripts\\python.exe",
+			"args": [
+				"-m",
+				"uvicorn",
+				"pharma_api:app",
+				"--host",
+				"127.0.0.1",
+				"--port",
+				"8000"
+			],
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		}
+	]
+}
