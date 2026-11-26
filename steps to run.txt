@@ -1,50 +1,165 @@
-### 1. Environment Setup
-Open PowerShell in the project directory:
-```powershell
-cd "C:\Users\mdsha\Desktop\Naresh_IT\AI Engineering\AI_LLM_PROJ\clinical-pharma-copilot"
+# Clinical & Pharma Copilot - Steps to Run
+
+## 1. Open the project
+
+### Linux, Codespaces, or macOS
+```bash
+cd /workspaces/pharma_ai
 ```
 
-### 2. Activate Virtual Environment
-Activate the existing virtual environment:
+### Windows PowerShell
 ```powershell
-.\pharma_venv\Scripts\Activate.ps1
-```
-*If restricted, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` first.*
-
-### 3. Install Dependencies
-```powershell
-.\pharma_venv\Scripts\Activate.ps1
+cd "C:\path\to\pharma_ai"
 ```
 
-### 4. Configure AI Provider
-Remove any existing OpenAI keys and set your preferred provider. Gemini is prioritized.
-```powershell
-# Clear stale keys
-Remove-Item Env:OPENAI_API_KEY -ErrorAction SilentlyContinue
+## 2. Create a virtual environment
 
-# Set Gemini (Recommended)
-$env:GEMINI_API_KEY = "your-new-gemini-key"
+### Linux, Codespaces, or macOS
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### Windows PowerShell
+```powershell
+python -m venv .venv
+.\\.venv\\Scripts\\Activate.ps1
+```
+
+If PowerShell blocks activation, allow scripts only for the current PowerShell
+process:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\\.venv\\Scripts\\Activate.ps1
+```
+
+## 3. Install dependencies
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+## 4. Configure an AI provider
+
+An API key is optional. Without a provider key, the app still runs and provides
+deterministic clinical guardrails and protocol citations.
+
+### Gemini
+
+Linux, Codespaces, or macOS:
+```bash
+export GEMINI_API_KEY="your-gemini-api-key"
+export GEMINI_MODEL="gemini-4-hydrogen"
+unset OPENAI_API_KEY
+```
+
+Windows PowerShell:
+```powershell
+$env:GEMINI_API_KEY = "your-gemini-api-key"
 $env:GEMINI_MODEL = "gemini-4-hydrogen"
-
-# OR set OpenAI
-# $env:OPENAI_API_KEY = "your-openai-key"
-# $env:OPENAI_MODEL = "gpt-4o-mini"
+Remove-Item Env:OPENAI_API_KEY -ErrorAction SilentlyContinue
 ```
 
-### 5. Run the Application
-Start the FastAPI server:
+Set `GEMINI_MODEL` only if the provider supports your selected model name.
+
+### OpenAI
+
+Linux, Codespaces, or macOS:
+```bash
+export OPENAI_API_KEY="your-openai-api-key"
+export OPENAI_MODEL="gpt-4o-mini"
+unset GEMINI_API_KEY
+```
+
+Windows PowerShell:
 ```powershell
-uvicorn pharma_api:app --reload
+$env:OPENAI_API_KEY = "your-openai-api-key"
+$env:OPENAI_MODEL = "gpt-4o-mini"
+Remove-Item Env:GEMINI_API_KEY -ErrorAction SilentlyContinue
 ```
-*   **Browser UI**: Open [http://127.0.0.1:8000/screen/stream](http://127.0.0.1:8000/screen/stream)
-*   **API Docs**: Open [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
 
-### 6. Testing
-*   **Automated screening test** (second terminal window):
-    ```powershell
-    python test_screening.py
-    ```
-*   **Run unit tests**:
-    ```powershell
-    python -m pytest -q test_clinical_guardrails.py
-    ```
+Do not commit real API keys to `.env.example`, Git, or this file.
+
+## 5. Start the FastAPI server
+
+Linux, Codespaces, or macOS:
+```bash
+python -m uvicorn pharma_api:app --reload --host 0.0.0.0 --port 8000
+```
+
+Windows PowerShell:
+```powershell
+python -m uvicorn pharma_api:app --reload --host 127.0.0.1 --port 8000
+```
+
+Keep this terminal running. The server is ready when Uvicorn reports
+`Application startup complete`.
+
+## 6. Open the application
+
+- Browser UI: http://localhost:8000/screen/stream
+- API documentation: http://localhost:8000/docs
+- OpenAPI schema: http://localhost:8000/openapi.json
+
+In a remote Codespaces environment, use the forwarded port instead of
+localhost if VS Code provides a public or private port URL.
+
+## 7. Run tests
+
+Open a second terminal, enter the project directory, and activate the same
+virtual environment.
+
+Linux, Codespaces, or macOS:
+```bash
+cd /workspaces/pharma_ai
+source .venv/bin/activate
+python -m pytest -q
+```
+
+Windows PowerShell:
+```powershell
+cd "C:\path\to\pharma_ai"
+.\\.venv\\Scripts\\Activate.ps1
+python -m pytest -q
+```
+
+The live API screening client can also be run separately:
+
+```bash
+python test_screening.py
+```
+
+## 8. Stop the server
+
+Press `Ctrl+C` in the terminal running Uvicorn.
+
+To deactivate the virtual environment:
+
+```bash
+deactivate
+```
+
+## Troubleshooting
+
+If `uvicorn` is not recognized:
+
+```bash
+python -m uvicorn pharma_api:app --reload --host 0.0.0.0 --port 8000
+```
+
+If port 8000 is occupied, choose another port:
+
+```bash
+python -m uvicorn pharma_api:app --reload --host 0.0.0.0 --port 8080
+```
+
+Then open http://localhost:8080/screen/stream.
+
+If dependencies fail to install:
+
+```bash
+python -m pip install --upgrade pip setuptools wheel
+python -m pip install -r requirements.txt
+```
